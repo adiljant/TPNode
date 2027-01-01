@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">TPNode</a>
+      <nav>
+        <a href="/">首页</a>
+        <a href="/blog/1.html">文章示例(.html)</a>
+        <a href="/api/users">关联查询 API</a>
+        <a href="/admin">后台多应用</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <%- body %>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Powered by TPNode · 轻量原生 ESM · 零编译即改即跑</div>
+  </footer>
+</body>
+</html>

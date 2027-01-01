@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="container" style="margin-top:48px;">
+    <section class="card">
+      <h1><%= title %></h1>
+      <p>当前命中应用：<strong><%= appName %></strong></p>
+      <p>用户总数（来自公共模块 common/model/User）：<strong><%= userCount %></strong></p>
+      <p>当前时间（来自 extend/DateHelper）：<strong><%= now %></strong></p>
+      <p><a href="/">← 返回前台应用</a></p>
+    </section>
+  </main>
+</body>
+</html>

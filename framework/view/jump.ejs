@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= type === 'success' ? '操作成功' : '操作提示' %> - TPNode</title>
+  <% if (targetUrl && wait > 0) { %>
+  <meta http-equiv="refresh" content="<%= wait %>;url=<%= targetUrl %>">
+  <% } %>
+  <style>
+    :root {
+      --bs-bg: #f8f9fa;
+      --bs-card-bg: #ffffff;
+      --bs-border: #dee2e6;
+      --bs-text: #212529;
+      --bs-muted: #6c757d;
+      --bs-primary: #0d6efd;
+      --bs-primary-hover: #0b5ed7;
+      --bs-success: #198754;
+      --bs-success-bg: #d1e7dd;
+      --bs-danger: #dc3545;
+      --bs-danger-bg: #f8d7da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--bs-bg);
+      color: var(--bs-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bs-card-bg);
+      border: 1px solid var(--bs-border);
+      border-radius: 0.75rem;
+      box-shadow: 0 0.5rem 1.5rem rgba(33, 37, 41, 0.06);
+      padding: 2.25rem 2rem 1.75rem;
+      text-align: center;
+    }
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: <%= type === 'success' ? 'var(--bs-success-bg)' : 'var(--bs-danger-bg)' %>;
+      color: <%= type === 'success' ? 'var(--bs-success)' : 'var(--bs-danger)' %>;
+    }
+    .icon-circle svg { width: 32px; height: 32px; }
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .msg {
+      margin: 0 0 1.25rem;
+      color: #495057;
+      font-size: 0.975rem;
+      word-break: break-word;
+    }
+    .countdown {
+      margin: 0 0 1rem;
+      font-size: 0.875rem;
+      color: var(--bs-muted);
+    }
+    .countdown strong { color: var(--bs-text); font-variant-numeric: tabular-nums; }
+    .progress {
+      height: 4px;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0 0 1.5rem;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: <%= type === 'success' ? 'var(--bs-success)' : 'var(--bs-danger)' %>;
+      transform-origin: left center;
+      transition: transform linear;
+    }
+    .actions {
+      display: flex;
+      gap: 0.625rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1.125rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 0.375rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--bs-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--bs-primary-hover); }
+    .btn-outline {
+      background: #fff;
+      border-color: var(--bs-border);
+      color: #495057;
+    }
+    .btn-outline:hover { background: #f1f3f5; color: var(--bs-text); }
+    .footer-note {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #f1f3f5;
+      font-size: 0.8rem;
+      color: #adb5bd;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="alert">
+    <div class="icon-circle" aria-hidden="true">
+      <% if (type === 'success') { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <% } else { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+      <% } %>
+    </div>
+
+    <h1><%= type === 'success' ? '操作成功' : '操作失败' %></h1>
+    <p class="msg"><%= msg %></p>
+
+    <% if (wait > 0) { %>
+    <p class="countdown">页面将在 <strong id="tp-wait"><%= wait %></strong> 秒后自动<%= targetUrl ? '跳转' : '返回' %></p>
+    <div class="progress"><div class="progress-bar" id="tp-bar"></div></div>
+    <% } %>
+
+    <div class="actions">
+      <% if (targetUrl) { %>
+      <a class="btn btn-primary" href="<%= targetUrl %>">立即跳转</a>
+      <% } else { %>
+      <a class="btn btn-primary" href="javascript:history.back();">返回上一页</a>
+      <% } %>
+      <a class="btn btn-outline" href="/">返回首页</a>
+    </div>
+
+    <div class="footer-note">TPNode · 轻量原生 ESM 框架</div>
+  </main>
+
+  <% if (wait > 0) { %>
+  <script>
+    (function () {
+      var wait = <%= Number(wait) || 3 %>;
+      var target = <%- JSON.stringify(targetUrl || '') %>;
+      var numEl = document.getElementById('tp-wait');
+      var barEl = document.getElementById('tp-bar');
+      if (barEl) {
+        requestAnimationFrame(function () {
+          barEl.style.transitionDuration = wait + 's';
+          barEl.style.transform = 'scaleX(0)';
+        });
+      }
+      var timer = setInterval(function () {
+        wait -= 1;
+        if (numEl && wait >= 0) numEl.textContent = String(wait);
+        if (wait <= 0) {
+          clearInterval(timer);
+          if (target) {
+            window.location.href = target;
+          } else {
+            window.history.back();
+          }
+        }
+      }, 1000);
+    })();
+  </script>
+  <% } %>
+</body>
+</html>

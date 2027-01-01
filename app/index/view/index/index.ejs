@@ -1,0 +1,24 @@
+<section class="hero">
+  <h1>TPNode 跑起来了</h1>
+  <p>ThinkPHP 手感 · 多应用 · 单/多入口 · 伪静态路由 · 布局继承 · 多库与关联 ORM</p>
+  <div class="meta">
+    <span>扩展 DateHelper：<%= serverTime %></span>
+    <span>公共函数 formatMoney：<%= demoPrice %></span>
+  </div>
+</section>
+
+<section>
+  <h2>最新文章（缓存 + belongsTo 关联）</h2>
+  <div class="grid">
+    <% posts.forEach((post) => { %>
+      <article class="card">
+        <h3><a href="/blog/<%= post.id %>.html"><%= post.title %></a></h3>
+        <p><%= post.content %></p>
+        <div class="card-foot">
+          <span>作者：<%= post.user ? post.user.username : '匿名' %></span>
+          <span class="badge"><%= post.status_text %></span>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>

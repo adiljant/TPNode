@@ -1,0 +1,11 @@
+<article class="card detail">
+  <h1><%= post.title %></h1>
+  <div class="meta">
+    <span>作者：<%= post.user ? post.user.username : '匿名' %></span>
+    <span>状态：<%= post.status_text %></span>
+    <span>路由后缀：.<%= ext || '无' %></span>
+    <span>发布时间：<%= fn.formatMoney ? post.create_time : '' %></span>
+  </div>
+  <p class="content"><%= post.content %></p>
+  <p><a href="/">← 返回首页</a></p>
+</article>

@@ -1,0 +1,44 @@
+{
+  "name": "tpnode",
+  "version": "1.0.0",
+  "description": "轻量、易上手、ThinkPHP 风格的 Node.js 原生 ESM 多应用 MVC 框架",
+  "type": "module",
+  "main": "framework/index.js",
+  "imports": {
+    "#tpnode": "./framework/index.js",
+    "#framework/*": "./framework/*",
+    "#model": "./app/common/model/index.js",
+    "#model/*": "./app/common/model/*",
+    "#service/*": "./app/common/service/*",
+    "#middleware/*": "./app/common/middleware/*",
+    "#extend/*": "./extend/*",
+    "#config/*": "./config/*",
+    "#app/*": "./app/*"
+  },
+  "scripts": {
+    "start": "node public/index.js",
+    "dev": "node --watch public/index.js",
+    "start:admin": "node public/admin.js",
+    "seed": "node scripts/seed.js",
+    "test": "node test/smoke.test.js",
+    "docs:dev": "npm --prefix website start",
+    "docs:build": "npm --prefix website run build",
+    "cli": "node tpnode.js",
+    "migrate": "node tpnode.js migrate:run",
+    "migrate:rollback": "node tpnode.js migrate:rollback",
+    "migrate:status": "node tpnode.js migrate:status"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "sql.js": "^1.17.0"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^11.0.0",
+    "ioredis": "^5.4.1",
+    "mysql2": "^3.11.0",
+    "pg": "^8.13.0"
+  }
+}

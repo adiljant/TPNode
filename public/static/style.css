@@ -1,0 +1,28 @@
+:root {
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --text: #1f2328;
+  --muted: #656d76;
+  --primary: #0f766e;
+  --border: #d0d7de;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+.container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.site-header { background: var(--card); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { font-weight: 700; font-size: 20px; color: var(--primary); text-decoration: none; }
+nav a { margin-left: 18px; color: var(--text); text-decoration: none; font-size: 14px; }
+nav a:hover { color: var(--primary); }
+.hero { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 28px 0; }
+.hero h1 { margin: 0 0 8px; }
+.meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.card h3 { margin: 0 0 8px; }
+.card a { color: var(--primary); text-decoration: none; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.badge { background: #ccfbf1; color: #0f766e; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+.detail { margin-top: 28px; }
+.detail .content { line-height: 1.8; margin: 20px 0; }
+.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 36px 0; }

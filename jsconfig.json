@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "#tpnode": [
+        "./framework/index.js"
+      ],
+      "#framework/*": [
+        "./framework/*"
+      ],
+      "#model": [
+        "./app/common/model/index.js"
+      ],
+      "#model/*": [
+        "./app/common/model/*"
+      ],
+      "#service/*": [
+        "./app/common/service/*"
+      ],
+      "#middleware/*": [
+        "./app/common/middleware/*"
+      ],
+      "#extend/*": [
+        "./extend/*"
+      ],
+      "#config/*": [
+        "./config/*"
+      ],
+      "#app/*": [
+        "./app/*"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "website",
+    "runtime"
+  ]
+}
