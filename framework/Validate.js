@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { ValidateError } from './helpers.js';
+import { Captcha } from './Captcha.js';
 
 const _customRules = new Map();
 
@@ -15,6 +16,19 @@ export class Validate {
     this._only = null;
     this._remove = new Map();
     this._append = new Map();
+    this._cache = null;
+  }
+
+  setCache(cache) {
+    this._cache = cache;
+    return this;
+  }
+
+  /**
+   * 校验验证码（一次性消费，委托 Captcha.check）
+   */
+  static async verifyCaptcha(cache, id, input) {
+    return Captcha.check(cache, id, input);
   }
 
   /**
@@ -315,6 +329,10 @@ export class Validate {
               ok = new RegExp(ruleArg).test(String(val));
               defaultMsg = `${field} 格式不正确`;
               break;
+            case 'captcha':
+              // 验证码需通过 checkAsync() 异步校验
+              ok = true;
+              break;
             default:
               ok = true;
           }
@@ -327,6 +345,50 @@ export class Validate {
             return false;
           }
           break;
+        }
+      }
+    }
+
+    const passed = Object.keys(this._errors).length === 0;
+    if (!passed && this._failException) {
+      throw new ValidateError(this.getError());
+    }
+    return passed;
+  }
+
+
+  /**
+   * 异步校验：执行全部同步规则后，再校验 `captcha`（或 `captcha:id字段名`）
+   * 示例规则：{ code: 'require|captcha' } 或 { code: 'require|captcha:cid' }
+   */
+  async checkAsync(data = {}, sceneName = null) {
+    const syncPassed = this.check(data, sceneName);
+    if (!syncPassed && !this._batch) return false;
+
+    const fields = this._resolveFields(sceneName);
+    for (const field of fields) {
+      if (this._errors[field]) continue;
+      const ruleDef = this.rule[field];
+      if (!ruleDef) continue;
+      let rules = Array.isArray(ruleDef) ? [...ruleDef] : String(ruleDef).split('|').filter(Boolean);
+      const rem = this._remove.get(field);
+      if (rem) rules = rules.filter((r) => !rem.has(r.split(':')[0].trim()));
+      const app = this._append.get(field);
+      if (app) rules.push(...app);
+
+      const capRule = rules.find((r) => r.split(':')[0].trim() === 'captcha');
+      if (!capRule) continue;
+
+      const colonIdx = capRule.indexOf(':');
+      const idField = colonIdx >= 0 ? capRule.slice(colonIdx + 1).trim() : 'captcha_id';
+      const val = data[field];
+      const capId = data[idField];
+      const ok = await Captcha.check(this._cache, capId, val);
+      if (!ok) {
+        this._errors[field] = this._msg(field, 'captcha', '验证码错误或已过期');
+        if (!this._batch) {
+          if (this._failException) throw new ValidateError(this.getError());
+          return false;
         }
       }
     }

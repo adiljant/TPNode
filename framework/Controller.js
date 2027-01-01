@@ -166,6 +166,19 @@ export class Controller {
   }
 
   /**
+   * 异步验证（自动注入 this.cache，支持 `captcha` 验证码规则）
+   */
+  async validateAsync(data, ValidateClass, scene = null, batch = false) {
+    const validator = typeof ValidateClass === 'function' ? new ValidateClass() : ValidateClass;
+    if (typeof validator.setCache === 'function') validator.setCache(this.cache);
+    if (batch) validator.batch(true);
+    if (!(await validator.checkAsync(data, scene))) {
+      throw new ValidateError(validator.getError());
+    }
+    return true;
+  }
+
+  /**
    * 判断当前请求方法是否匹配
    */
   getMethod() {

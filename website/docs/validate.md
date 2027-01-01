@@ -130,3 +130,54 @@ if (!ok) {
   return this.error('表单令牌无效或已过期，请刷新重试', 403);
 }
 ```
+
+## 验证码规则（`captcha`）
+
+TPNode 内置了零依赖 SVG 图形验证码类 `Captcha`（`framework/Captcha.js`），无需安装 `canvas` 或 ImageMagick。
+
+### 1. 生成验证码接口
+
+```js
+import { Controller, Captcha } from '#tpnode';
+
+export default class Auth extends Controller {
+  async captcha() {
+    // 返回 { id, code, svg }，自动写入 cache 并默认 300 秒过期
+    const { id, svg } = await Captcha.create(this.cache, { length: 4, width: 120, height: 40 });
+    return this.success('ok', { id, svg });
+  }
+}
+```
+
+### 2. 在验证器中使用 `captcha` 规则
+
+规则支持 `captcha`（默认读取 `data.captcha_id`）或 `captcha:字段名`（如 `captcha:cid`）：
+
+```js
+import { Validate } from '#tpnode';
+
+export class LoginValidate extends Validate {
+  rule = {
+    username: 'require',
+    password: 'require|min:6',
+    code: 'require|captcha'          // 或 'require|captcha:cid'
+  };
+  message = {
+    'code.require': '请输入验证码',
+    'code.captcha': '验证码错误或已过期'
+  };
+}
+```
+
+因为验证码查询缓存是异步的，控制器里请调用 **`await this.validateAsync()`**（会自动注入 `this.cache`）：
+
+```js
+await this.validateAsync(this.request.post(), LoginValidate);
+```
+
+也可以单独调用：
+
+```js
+const ok = await Captcha.check(this.cache, captchaId, userInput);
+// 或 Validate.verifyCaptcha(this.cache, captchaId, userInput)
+```

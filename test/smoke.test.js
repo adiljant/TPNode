@@ -521,7 +521,23 @@ try {
   assert.ok(emptyActHtml.body.includes('空操作兜底'));
   assert.ok(emptyActHtml.body.includes('返回首页'));
 
-  console.log('✅ 所有 22 组测试（含自动识别 JSON / Bootstrap 跳转与 404 模板）全部通过！');
+  // 23. Validate 内置 captcha 验证码异步校验（checkAsync + 一次性消费）
+  const { Validate: ValCls } = await import('#tpnode');
+  const capForVal = await Captcha.create(app.cache, { length: 4 });
+  const vCap = ValCls.make(
+    { username: 'require', code: 'require|captcha' },
+    { 'code.captcha': '验证码不对' }
+  ).setCache(app.cache);
+  // 错误验证码被拦截
+  const badCap = await vCap.checkAsync({ username: 'admin', captcha_id: capForVal.id, code: '0000' });
+  assert.equal(badCap, false);
+  assert.equal(vCap.getError(), '验证码不对');
+  // 重新生成，正确验证码通过，二次复用失败
+  const capForVal2 = await Captcha.create(app.cache, { length: 4 });
+  assert.equal(await vCap.checkAsync({ username: 'admin', captcha_id: capForVal2.id, code: capForVal2.code.toLowerCase() }), true);
+  assert.equal(await vCap.checkAsync({ username: 'admin', captcha_id: capForVal2.id, code: capForVal2.code }), false);
+
+  console.log('✅ 所有 23 组测试（含 Validate 验证码异步校验）全部通过！');
 } finally {
   server.close();
   adminServer.close();
